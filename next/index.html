@@ -516,6 +516,30 @@ dl.gloss dt.hl,dl.gloss dt.hl+dd{background:var(--panel2)}
 .ctxmenu button{border:0;background:none;text-align:right;padding:10px 12px;font-weight:700;border-radius:4px;color:var(--ink);font-size:1rem}
 .ctxmenu button:hover{background:var(--panel2)}
 .ctxmenu button.danger{color:var(--slate)}
+/* שאלון החימום לחיווטים */
+.wbox{margin:14px 0;padding:16px 18px;border:2px solid var(--teal);border-radius:10px;background:#fff}
+.wbox h3{margin:0 0 8px;color:var(--teal)}
+.wgo{min-height:46px;padding:0 18px;border:0;border-radius:8px;background:var(--teal);color:#fff;font:inherit;font-weight:700;cursor:pointer}.wbox h4{margin:14px 0 6px;font-size:1.05rem}.wbox p{margin:0 0 8px;line-height:1.65}
+.witem{padding:8px 0;border-top:1px solid var(--line2)}.witem:first-child{border-top:0}
+.wopen{background:var(--acc-soft);border-radius:8px;padding:8px 12px}
+.wcard{padding:22px 20px}.wq{font-size:1.45rem;margin:0 0 4px}.wack{color:var(--concrete);font-weight:700;margin:0 0 6px;min-height:1.4em}
+.wdots{display:flex;gap:5px;justify-content:center;margin:0 0 12px}.wdot{width:24px;height:6px;border-radius:3px;background:var(--line2)}.wdot.on{background:var(--teal)}.wdot.on2{background:var(--concrete)}
+.wchips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.wchip{border:1.5px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;font:inherit;font-weight:600}
+.wchip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.wadd{display:flex;gap:8px;align-items:center;margin:8px 0}.wadd input{flex:1;min-width:0;min-height:44px;padding:8px 12px;font:inherit}
+.wcard textarea{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;line-height:1.5}.wcount{font-family:var(--f-mono);color:var(--muted)}
+.wri{border-top:1px solid var(--line2);padding:8px 0 2px}.wrh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:600}
+.wrh b{font-family:var(--f-num);font-size:1.4rem;color:var(--teal);min-width:28px;text-align:center}.wri input{width:100%;height:32px;margin:0;accent-color:var(--teal)}
+.wshare{display:flex;align-items:center;gap:10px;margin:14px 0 4px;border:1.5px dashed var(--teal);background:var(--teal-soft);border-radius:10px;padding:10px 14px;font-size:.95rem;min-height:44px;cursor:pointer}
+.wshare input{width:20px;height:20px;accent-color:var(--teal);margin:0;flex:none}
+.wnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.wannounce{background:var(--ink);color:#fffdf8;border-radius:16px;padding:18px 18px 14px}.wannounce h3{margin:0;color:var(--t0)}
+.wannounce .wsub{margin:2px 0 10px;font-size:.9rem;opacity:.85}.wline{margin:0 0 4px;font-size:1.2rem;line-height:1.45}.wline b{font-family:var(--f-display);font-weight:400;color:var(--t0)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.wrow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line2);padding:10px 0}.wnum{font-family:var(--f-num);font-size:1.6rem;color:var(--teal);min-width:28px;text-align:center;line-height:1.2}
+.wsm{font-size:.95rem;line-height:1.5}.wpriv{font-family:var(--f-mono);font-size:.75rem;border:1px dashed var(--slate);border-radius:4px;padding:0 5px;color:var(--slate)}
+body[data-view="warm"]{--acc:var(--teal);--acc-soft:rgba(15,107,102,.10)}
 </style>
 </head>
 <body>
@@ -1198,7 +1222,7 @@ async function aiModel(name,mode){
     AIM={X,ai,models:{}};
   }
   const k=name+"|"+(mode||"");
-  return AIM.models[k]||(AIM.models[k]=AIM.X.getGenerativeModel(AIM.ai,mode==="me"?{model:name,systemInstruction:AI_SYS_ME,generationConfig:{temperature:.55,maxOutputTokens:6000,responseMimeType:"application/json"}}:{model:name,systemInstruction:AI_SYS,generationConfig:{temperature:.8,maxOutputTokens:1400}}));
+  return AIM.models[k]||(AIM.models[k]=AIM.X.getGenerativeModel(AIM.ai,mode==="warm"?{model:name,systemInstruction:AI_SYS_WARM,generationConfig:{temperature:.7,maxOutputTokens:3000,responseMimeType:"application/json"}}:mode==="me"?{model:name,systemInstruction:AI_SYS_ME,generationConfig:{temperature:.55,maxOutputTokens:6000,responseMimeType:"application/json"}}:{model:name,systemInstruction:AI_SYS,generationConfig:{temperature:.8,maxOutputTokens:1400}}));
 }
 async function aiWrite(prompt,mode){
   if(LOCAL){await new Promise(r=>setTimeout(r,500));return "**[טקסט הדגמה במצב מקומי]** כאן תופיע הקריאה המעמיקה. במצב אמיתי הקריאה נשמרת במעגל, וכולם רואים את אותו נוסח.";}
@@ -1506,7 +1530,7 @@ function familyRel(p,G){
 /* ================= state & routing ================= */
 let S={meta:null,members:{},notes:{}};let G={P:[]};let online=true;let view="";let phoneTab="me";let boardStage=null;let mysteryIdx=-1,mysteryShown=false;
 function onData(st,ok){
-  online=ok;S={meta:st.meta||null,members:st.members||{},notes:st.notes||{},fb:st.fb||{},wall:st.wall||{}};
+  online=ok;S={meta:st.meta||null,members:st.members||{},notes:st.notes||{},fb:st.fb||{},wall:st.wall||{},warm:st.warm||{}};
   if(S.meta&&S.meta.name&&isHost())ls.set("grp-name:"+ROOM,S.meta.name);
   G=analyzeFamily(S.members);
   route(true);
@@ -1533,6 +1557,7 @@ function route(fromData){
   if(!FACIL()&&tabHidden(v))v="me";
   if(v==="me"&&!isMember())v="join";
   document.body.dataset.view=v;
+  if(v==="warm")return renderWarm(fromData);
   if(v==="game")return renderGame();
   if(v==="host")return renderHost();
   if(v==="wall")return renderWall();
@@ -1542,6 +1567,8 @@ function route(fromData){
   if(v==="me")return renderPhone();
   if(view!=="join")renderJoin();else updateJoin();
 }
+let NAVMORE=[];
+const NAVLONG={host:"מסך המנחה",circle:"המעגל",fam:"הקבוצה",warm:"שאלון החימום",wall:"לוח המעגל",stages:"שלבים",game:"משחק הזיהוי",qr:"QR להצטרפות",gloss:"מילון מושגים",hub:"המארג – כל הכלים"};
 function navHTML(cur){
 const ICO=(()=>{const P={
   me:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6"/>',
@@ -1555,15 +1582,16 @@ const ICO=(()=>{const P={
   gloss:'<circle cx="12" cy="12" r="8"/><path d="M9.6 9.6a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/>',
   hub:'<path d="M4.5 11 12 4.5 19.5 11M6.5 9.5V19.5h11V9.5"/><path d="M10.3 19.5v-5h3.4v5"/>',
   host:'<path d="M12 4.2l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 16l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/>',
+  warm:'<path d="M4 18.5h16M7.2 18.5a4.8 4.8 0 0 1 9.6 0M12 6.5v3M5.9 10.2l1.9 1.6M18.1 10.2l-1.9 1.6"/>',
   more:'<circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/>'};
   return k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||""}</svg>`;})();
-  const all=[isMember()?["me","המפה שלי","◉"]:["join","הצטרפות","+"],["fam","הקבוצה","☷"],["circle","המעגל","◎"],["wall","לוח","✎"],["stages","שלבים","☰"],["game","משחק","✦"],["qr","QR","▦"],["gloss","מילון","?"],["hub","המארג","⌂"]];
+  const all=[isMember()?["me","המפה שלי","◉"]:["join","הצטרפות","+"],["warm","חימום","☼"],["fam","הקבוצה","☷"],["circle","המעגל","◎"],["wall","לוח","✎"],["stages","שלבים","☰"],["game","משחק","✦"],["qr","QR","▦"],["gloss","מילון","?"],["hub","המארג","⌂"]];
   const btn=([k,t,i])=>`<button type="button" data-go="${k}" ${k===cur?'aria-current="page"':""}><span class="gi" aria-hidden="true">${ICO(k)}</span><span>${t}</span>${k==="wall"&&wallUnread()?`<span class="nbadge">${wallUnread()}</span>`:""}</button>`;
   // phones: four primary items + "עוד"; wide screens: everything
   /* tabs the facilitator chose to hide in this circle (meta.hide) – hidden for participants only */
   if(!FACIL()){for(let i=all.length-1;i>=0;i--)if(tabHidden(all[i][0]))all.splice(i,1);}
   if(FACIL())all.splice(1,0,["host","מנחה","★"]);
-  const prim=all.slice(0,4),more=all.slice(4);const moreOn=more.some(x=>x[0]===cur);
+  const prim=all.slice(0,4),more=all.slice(4);NAVMORE=more.map(x=>x[0]);const moreOn=more.some(x=>x[0]===cur);
   return `<nav class="gnav" aria-label="ניווט בכלי">${prim.map(btn).join("")}<span class="gmore">${more.map(btn).join("")}</span><button type="button" class="gmore-btn" data-more ${moreOn?'aria-current="page"':""}><span class="gi" aria-hidden="true">${ICO("more")}</span><span>עוד</span></button></nav>`;
 }
 document.addEventListener("click",e=>{
@@ -1571,7 +1599,7 @@ document.addEventListener("click",e=>{
   if(!b){if(ctx&&ctx.classList.contains("morectx")&&!e.target.closest(".ctxmenu"))closeCtx();return;}
   e.preventDefault();if(ctx){closeCtx();return;}
   ctx=document.createElement("div");ctx.className="ctxmenu morectx";ctx.setAttribute("role","menu");
-  ctx.innerHTML=(FACIL()?[["host","מסך המנחה"]]:[]).concat([["stages","שלבים"],["game","משחק הזיהוי"],["qr","QR להצטרפות"],["gloss","מילון מושגים"],["hub","המארג – כל הכלים"]]).filter(([k])=>FACIL()||!tabHidden(k)).map(([k,t])=>`<button type="button" data-go="${k}">${t}</button>`).join("");
+  ctx.innerHTML=NAVMORE.filter(k=>NAVLONG[k]).map(k=>[k,NAVLONG[k]]).filter(([k])=>FACIL()||!tabHidden(k)).map(([k,t])=>`<button type="button" data-go="${k}">${t}</button>`).join("");
   document.body.appendChild(ctx);const r=b.getBoundingClientRect();
   ctx.style.left=Math.max(8,Math.min(innerWidth-ctx.offsetWidth-8,r.left))+"px";ctx.style.top=(r.top-ctx.offsetHeight-8)+"px";
   ctx.querySelectorAll("[data-go]").forEach(m=>m.addEventListener("click",closeCtx));
@@ -1681,7 +1709,7 @@ function claimHTML(){
   return `<div class="card" style="margin-top:14px"><h2 style="font-size:1.15rem">כבר במעגל? זה את/ה?</h2><p class="muted" style="margin:4px 0 10px">אם המנחה הוסיף/ה אותך, או שהחלפת מכשיר – בחר/י את השם שלך.</p><div style="display:flex;flex-wrap:wrap;gap:8px">${G.P.map(p=>`<button class="btn small" data-claim="${p.id}" style="background:#fff;color:var(--fg);border:1.5px solid var(--line2)">${esc(p.label)}</button>`).join("")}</div></div>`;
 }
 function bindClaim(){document.querySelectorAll("[data-claim]").forEach(b=>b.onclick=()=>{const id=b.dataset.claim;if(!S.members[id])return;if(!confirm(`להיכנס למעגל בתור ${S.members[id].name}?`))return;ls.set("grp-me:"+ROOM,id);view="";go("me");});}
-const HIDEABLE=[["circle","המעגל"],["wall","לוח המעגל"],["stages","שלבים"],["game","משחק הזיהוי והמשפט המסתורי"],["gloss","מילון מושגים"]];
+const HIDEABLE=[["warm","שאלון החימום לחיווטים"],["circle","המעגל"],["wall","לוח המעגל"],["stages","שלבים"],["game","משחק הזיהוי והמשפט המסתורי"],["gloss","מילון מושגים"]];
 function tabHidden(k){return !!(S&&S.meta&&S.meta.hide&&S.meta.hide[k]);}
 function hideCardHTML(){
   return `<div class="card" style="margin-top:14px"><h2 style="font-size:1.15rem;margin:0 0 4px">מה מוצג למשתתפים במעגל הזה</h2>
@@ -2633,6 +2661,265 @@ function renderWall(){
   const rb=$("replyBtn");if(rb)rb.onclick=()=>send($("replyText").value,wallReplyTo,$("replyText"),rb);
   app.querySelectorAll("[data-reply]").forEach(b=>b.onclick=()=>{wallReplyTo=wallReplyTo===b.dataset.reply?null:b.dataset.reply;renderWall();const t=$("replyText");if(t)t.focus();});
   app.querySelectorAll("[data-pdel]").forEach(b=>b.onclick=async()=>{if(!confirm("למחוק את ההודעה?"))return;const id=b.dataset.pdel;const kids=posts.filter(r=>r.parent===id);try{await store.del(`rooms/${ROOM}/wall/${id}`);for(const k of kids)await store.del(`rooms/${ROOM}/wall/${k.id}`);if(LOCAL)renderWall();}catch(e){}});
+}
+
+/* ================= שאלון החימום לחיווטים (next, 5.12.2026) =================
+   כל משתתף/ת עונה בטלפון על 5 שאלות + 3 מסכי דירוג. נשמר ב־rooms/{ROOM}/warm/{memberId}.
+   ליד כל תשובה "מותר להקרין" (sh). מה שלא סומן מופיע רק בטלפון של המשתתף/ת ובתצוגת המנחים.
+   שלוש תצוגות: "השאלון שלי" (טלפון), "המעגל" (מוקרן, בלי שמות), "מנחים" (FACIL בלבד).
+   הקריאות נכתבות במודל (AI_SYS_WARM) מתוך המספרים של הכלי + התשובות, ונשמרות ב־rooms/{ROOM}/ai/{key}.
+   כדי לשנות שאלות/פריטים: WQ, WSETS, WARRIVE כאן למטה. */
+const WARRIVE=["סקרנות","עייפות","שקט","מלאות","הצפה","שמחה","התרגשות","רוגע"];
+const WQ=[null,
+  {t:"איך הגעת היום?",h:"אפשר לבחור כמה מילים, ולהוסיף מילים משלך",ack:"ברוך/ה הבא/ה למעגל."},
+  {t:"השבוע שלך בכמה מילים",h:"5–10 מילים: רגע, אדם או תחושה שליוו אותך",ack:"תודה. עכשיו משהו על השבוע שלך…"},
+  {t:"מה הכי חשוב לך עכשיו?",h:"אפשר להתחיל ב״אני רוצה…״ ולהשלים",ack:"ומכאן לרגע הזה."},
+  {t:"במה היית שמח/ה לקבל תמיכה מהמעגל?",h:"רשות. נשאר אצלך ואצל המנחים, אלא אם תסמן/י אחרת",ack:"המעגל כאן גם בשבילך."},
+  {t:"מה המתנה שתשמח/י שנדע שאת/ה מביא/ה למעגל?",h:"מילה, תכונה או משהו שאת/ה יודע/ת לתת",ack:"שאלה אחרונה לפני משחק הדירוג."}];
+const WSETS={
+  6:{k:"rooms",t:"דרג/י את האזורים בבית שאת/ה הכי מחובר/ת אליהם",h:"10 – הכי מחובר/ת · 1 – לא מחובר/ת בכלל",ack:"ועכשיו משחק דירוג קצר.",add:"חדר או אזור נוסף",
+     items:["מטבח","מקלחת","חדר שינה","דק/מרפסת","חצר","סלון","חדר ילדים","ספרייה","פינת איפור","ארון תרופות"]},
+  7:{k:"food",t:"דרג/י מטבחים לפי ההעדפה שלך",h:"10 – הכי אוהב/ת · 1 – הכי פחות",ack:"מהבית אל הצלחת.",
+     items:["הודי","איטלקי","יווני","מקסיקני","אמריקאי","יפני","סיני","ערבי"]},
+  8:{k:"fun",t:"דרג/י דרכי בילוי",h:"10 – הכי אוהב/ת · 1 – הכי פחות",ack:"ואחרון: איך את/ה אוהב/ת לבלות.",
+     items:["סדרה בבית","סרט בקולנוע","הופעת ג׳אז בבר אפלולי","מופע בפארק","פודקאסט בנסיעה","חידות ותשבצים לבד","ערב עם חברים בבית","בית קפה בבוקר"]}};
+const WLAST=9,WSETNAME={rooms:"המקום שלי בבית",food:"האוכל שלי",fun:"הבילוי שלי"},WSETSTEP={rooms:6,food:7,fun:8};
+let warmStep=null,warmTab=null,WD=null;
+const warmMine=()=>{const me=myId();return me&&S.warm?S.warm[me]:null;};
+function warmBlank(){const r={};for(const s of Object.values(WSETS)){r[s.k]={};s.items.forEach(i=>r[s.k][i]=5);}return {w1:[],a:{},sh:{1:true,2:true,3:true,4:false,5:true,6:true,7:true,8:true},r};}
+function warmDraft(){
+  if(WD)return WD;
+  const k="grp-warm:"+ROOM;let d=null;
+  try{d=JSON.parse(ls.get(k)||"null");}catch(e){}
+  const saved=warmMine();
+  WD=saved?JSON.parse(JSON.stringify(saved)):d||warmBlank();
+  const b=warmBlank();WD.w1=WD.w1||[];WD.a=WD.a||{};WD.sh=Object.assign(b.sh,WD.sh||{});WD.r=WD.r||{};
+  for(const s in b.r){WD.r[s]=Object.assign({},b.r[s],WD.r[s]||{});}
+  return WD;
+}
+const warmKeep=()=>ls.set("grp-warm:"+ROOM,JSON.stringify(WD));
+const warmTop=m=>{const ks=Object.keys(m||{});return ks.length?ks.reduce((b,k)=>(+m[k]>+m[b]?k:b),ks[0]):"";};
+const warmAll=()=>Object.entries(S.warm||{}).map(([id,w])=>({p:G.P.find(x=>x.id===id),w})).filter(x=>x.p&&x.w);
+function warmAnnounce(p,w){
+  const L=[["אני",p.first||p.label]];
+  if(w.sh[1]&&w.w1&&w.w1.length)L.push(["הגעתי היום עם:",w.w1.join(", ")]);
+  for(const k of ["rooms","food","fun"])if(w.sh[WSETSTEP[k]])L.push([WSETNAME[k]+":",warmTop(w.r[k])]);
+  if(w.sh[5]&&w.a[5])L.push(["המתנה שלי למעגל:",w.a[5]]);
+  return L;
+}
+function warmAgg(set){
+  const c={};warmAll().forEach(({w})=>{if(w.sh&&w.sh[WSETSTEP[set]]){const t=warmTop(w.r&&w.r[set]);if(t)c[t]=(c[t]||0)+1;}});
+  return Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>[k,c[k]]);
+}
+function renderWarm(fromData){
+  /* data refreshes must not wipe what someone is typing in the middle of the questionnaire */
+  if(fromData&&view==="warm"&&warmTab==="mine"&&warmStep>=1&&warmStep<WLAST)return;
+  view="warm";
+  const me=G.P.find(p=>p.id===myId());
+  const tabs=[];if(me)tabs.push(["mine","השאלון שלי"]);tabs.push(["circle","המעגל"]);if(FACIL())tabs.push(["fac","מנחים"]);
+  if(!warmTab||!tabs.some(t=>t[0]===warmTab))warmTab=tabs[0][0];
+  if(warmTab==="mine"&&warmStep===null)warmStep=warmMine()?WLAST:0;
+  const filled=warmAll().length;
+  const body=warmTab==="mine"?warmMineHTML(me):warmTab==="circle"?warmCircleHTML():warmFacHTML();
+  app.innerHTML=`<div class="wrap${warmTab==="mine"?"":" wide"}">
+   <div class="top"><h1>שאלון קצר לחימום החיווטים</h1><span class="muted">${esc(S.meta.name)} · ענו ${filled} מתוך ${G.n}</span></div>
+   ${tabs.length>1?`<div class="tabs" role="tablist" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([k,t])=>`<button role="tab" data-wt="${k}" class="${warmTab===k?"on":""}" aria-selected="${warmTab===k}">${t}</button>`).join("")}</div>`:""}
+   ${body}
+  </div>`;
+  addNav("warm");
+  app.querySelectorAll("[data-wt]").forEach(b=>b.onclick=()=>{warmTab=b.dataset.wt;renderWarm();window.scrollTo({top:0});});
+  if(warmTab==="mine")bindWarmMine(me);
+  app.querySelectorAll(".wbox").forEach(b=>warmFill(b,false));
+}
+function warmMineHTML(me){
+  const d=warmDraft(),st=warmStep;
+  if(st===0)return `<div class="card wcard" style="text-align:center">
+    <h2 style="font-size:1.6rem;margin:0 0 8px">חמש שאלות ומשחק דירוג</h2>
+    <p style="margin:0 0 8px">מה שתכתוב/י יתחבר למפה האישית שלך ולחוטים במעגל.</p>
+    <p class="muted" style="margin:0 0 16px;font-size:.95rem">ליד כל תשובה תבחר/י אם מותר להקרין אותה. גם מה שמוקרן מופיע בלי שם.</p>
+    <button class="btn" data-wnext>מתחילים</button></div>`;
+  if(st===WLAST)return warmResultHTML(me);
+  const dots=[1,2,3,4,5,6,7,8].map(i=>`<span class="wdot${i<=st?(i>5?" on2":" on"):""}"></span>`).join("");
+  let q,inner;
+  if(st<=5){q=WQ[st];
+    if(st===1){const all=WARRIVE.concat(d.w1.filter(w=>!WARRIVE.includes(w)));
+      inner=`<div class="wchips">${all.map(w=>`<button type="button" class="wchip" data-w1="${esc(w)}" aria-pressed="${d.w1.includes(w)}">${esc(w)}</button>`).join("")}</div>
+      <div class="wadd"><input type="text" id="wNew" maxlength="30" placeholder="מילה משלך…" aria-label="מילה משלך"><button type="button" class="btn small ghost" id="wNewBtn">הוספה</button></div>`;}
+    else inner=`<label class="f" for="wAns" style="font-weight:400;font-size:.9rem;color:var(--muted)">התשובה שלך</label><textarea id="wAns" rows="3" maxlength="300">${esc(d.a[st]||"")}</textarea>${st===2?`<small class="wcount" id="wCount"></small>`:""}`;
+  }else{q=WSETS[st];const m=d.r[q.k];
+    inner=`<div class="wrate">${Object.keys(m).map(k=>`<div class="wri"><div class="wrh"><span>${esc(k)}</span><b data-rv="${esc(k)}">${m[k]}</b></div><input type="range" min="1" max="10" step="1" value="${m[k]}" data-rk="${esc(k)}" aria-label="${esc(k)}"></div>`).join("")}</div>
+    ${q.add?`<div class="wadd"><input type="text" id="wNewItem" maxlength="30" placeholder="${q.add}…" aria-label="${q.add}"><button type="button" class="btn small ghost" id="wNewItemBtn">הוספה</button></div>`:""}`;}
+  return `<div class="card wcard">
+   <div class="wdots" aria-hidden="true">${dots}</div>
+   <p class="wack">${q.ack}</p>
+   <h2 class="wq">${q.t}</h2>
+   <p class="muted" style="margin:0 0 12px;font-size:.95rem">${q.h}</p>
+   ${inner}
+   <label class="wshare"><input type="checkbox" id="wSh" ${d.sh[st]?"checked":""}><span><b>מותר להקרין</b> · בלי שם, רק כחלק מתמונת המעגל</span></label>
+   <div class="wnav"><button type="button" class="btn ghost small" data-wback>חזרה</button><button type="button" class="btn" data-wnext>${st===8?"שליחה למעגל":"הבא"}</button></div>
+   <p class="err" id="wErr" aria-live="polite"></p>
+  </div>`;
+}
+function warmResultHTML(me){
+  const w=warmMine();if(!w)return "";
+  const same=k=>{const t=warmTop(w.r[k]);return warmAll().filter(x=>x.p.id!==me.id&&x.w.sh&&x.w.sh[WSETSTEP[k]]&&warmTop(x.w.r&&x.w.r[k])===t).length;};
+  const sameLine=k=>{const n=same(k);return `${WSETNAME[k]}: <b>${esc(warmTop(w.r[k]))}</b>${n?` · עוד ${n===1?"אחד/ת":n} במעגל בחר/ו בזה ראשון`:""}`;};
+  return `<div class="wannounce"><h3>להכרזה במעגל</h3><p class="wsub">מה שתקריא/י בתורך. מופיע רק מה שסימנת להקרנה.</p>
+     ${warmAnnounce(me,w).map(([k,v])=>`<p class="wline">${esc(k)} <b>${esc(v)}</b></p>`).join("")}</div>
+   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">מה הדירוגים שלך מוסיפים</h3>
+     ${["rooms","food","fun"].map(k=>`<p style="margin:0 0 6px">${sameLine(k)}</p>`).join("")}</div>
+   ${warmBox("wme","החיווט שלך היום","הקריאה מחברת את המפה שלך עם מה שכתבת. רק את/ה רואה אותה.")}
+   <p style="text-align:center;margin-top:16px"><button class="link" data-wedit>עריכת התשובות</button> · <button class="link" data-wt="circle">לתמונת המעגל</button></p>`;
+}
+function bindWarmMine(me){
+  const d=warmDraft();
+  const nx=app.querySelector("[data-wnext]"),bk=app.querySelector("[data-wback]");
+  const sh=$("wSh");if(sh)sh.onchange=()=>{d.sh[warmStep]=sh.checked;warmKeep();};
+  const ta=$("wAns");
+  const cnt=()=>{const c=$("wCount");if(c&&ta){const n=ta.value.trim()?ta.value.trim().split(/\s+/).length:0;c.textContent=n+" מילים";}};
+  if(ta){ta.oninput=()=>{d.a[warmStep]=ta.value;warmKeep();cnt();};cnt();}
+  app.querySelectorAll("[data-w1]").forEach(b=>b.onclick=()=>{const w=b.dataset.w1;d.w1=d.w1.includes(w)?d.w1.filter(x=>x!==w):d.w1.concat([w]);warmKeep();b.setAttribute("aria-pressed",d.w1.includes(w));});
+  const addW=()=>{const i=$("wNew"),w=(i.value||"").trim().slice(0,30);if(!w)return;if(!d.w1.includes(w))d.w1.push(w);warmKeep();renderWarm();};
+  if($("wNewBtn")){$("wNewBtn").onclick=addW;$("wNew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addW();}};}
+  app.querySelectorAll("[data-rk]").forEach(r=>r.oninput=()=>{const set=WSETS[warmStep].k;d.r[set][r.dataset.rk]=+r.value;warmKeep();const o=app.querySelector(`[data-rv="${CSS.escape(r.dataset.rk)}"]`);if(o)o.textContent=r.value;});
+  const addI=()=>{const i=$("wNewItem"),w=(i.value||"").trim().slice(0,30);if(!w)return;const set=WSETS[warmStep].k;if(!(w in d.r[set]))d.r[set][w]=5;warmKeep();renderWarm();};
+  if($("wNewItemBtn")){$("wNewItemBtn").onclick=addI;$("wNewItem").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addI();}};}
+  if(bk)bk.onclick=()=>{warmStep=Math.max(0,warmStep-1);renderWarm();window.scrollTo({top:0});};
+  if(nx)nx.onclick=async()=>{
+    if(warmStep===8){
+      nx.disabled=true;
+      const rec={w1:d.w1.slice(0,12),a:{},sh:d.sh,r:d.r,t:Date.now()};
+      for(const k of [2,3,4,5])if(d.a[k])rec.a[k]=String(d.a[k]).slice(0,300);
+      try{await store.put(`rooms/${ROOM}/warm/${me.id}`,rec);S.warm=Object.assign({},S.warm,{[me.id]:rec});warmStep=WLAST;renderWarm();window.scrollTo({top:0});}
+      catch(e){nx.disabled=false;$("wErr").textContent="השליחה לא הצליחה. בדקו חיבור ונסו שוב.";}
+      return;
+    }
+    warmStep++;renderWarm();window.scrollTo({top:0});
+  };
+  const ed=app.querySelector("[data-wedit]");if(ed)ed.onclick=()=>{WD=null;warmDraft();warmStep=1;renderWarm();window.scrollTo({top:0});};
+}
+function warmCircleHTML(){
+  const all=warmAll();
+  if(!all.length)return `<div class="card"><p class="muted" style="margin:0">עוד אף אחד לא ענה על השאלון. התמונה תתמלא כשיגיעו תשובות.</p></div>`;
+  const arr=[],gifts=[];all.forEach(({w})=>{if(w.sh[1])(w.w1||[]).forEach(x=>arr.push(x));if(w.sh[5]&&w.a&&w.a[5])gifts.push(w.a[5]);});
+  const cnt={};arr.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+  const chips=(xs,cls)=>xs.length?`<div class="chips">${xs.map(x=>`<span class="chip ${cls||""}">${x}</span>`).join("")}</div>`:`<p class="muted" style="margin:0">עוד אין</p>`;
+  return `<p class="muted" style="margin:0 0 12px">מוצג רק מה שסומן להקרנה, בלי שמות.</p>
+   ${warmBox("wcircle","המעגל עכשיו","הזרמים במעגל מתוך התשובות והמספרים. מתאים להקרנה ולהקראה.")}
+   <div class="wgrid">
+    <div class="card"><h3 style="margin:0 0 6px">איך הגעתם</h3>${chips(Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).map(k=>esc(k)+(cnt[k]>1?` <b>×${cnt[k]}</b>`:"")))}</div>
+    <div class="card"><h3 style="margin:0 0 6px">המתנות שבחדר</h3>${chips(gifts.map(esc))}</div>
+   </div>
+   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">המעגל בדירוגים</h3><p class="muted" style="margin:0 0 8px;font-size:.92rem">הבחירה הראשונה של כל אחד</p>
+    <div class="wgrid">${["rooms","food","fun"].map(k=>`<div><b style="color:var(--concrete)">${{rooms:"המקום בבית",food:"המטבח האהוב",fun:"דרך הבילוי"}[k]}</b>${chips(warmAgg(k).map(([t,n])=>`${esc(t)} <b>×${n}</b>`))}</div>`).join("")}</div></div>`;
+}
+function warmFacHTML(){
+  const all=warmAll();const done=new Set(all.map(x=>x.p.id));const miss=G.P.filter(p=>!done.has(p.id));
+  const nos=(w,i)=>w.sh&&w.sh[i]?"":` <span class="wpriv">לא להקרנה</span>`;
+  return `<p class="muted" style="margin:0 0 12px">מוצג רק לכם המנחים, וכולל גם את מה שלא סומן להקרנה.${miss.length?` עוד לא ענו: ${miss.map(p=>esc(p.label)).join(", ")}.`:""}</p>
+   ${warmBox("wfac","משפטי פתיחה וחיבורים","משפטי פתיחה לשיחה, חיבורים להפגיש ושורה על כל משתתף/ת.")}
+   <div class="card" style="margin-top:14px"><h3 style="margin:0 0 8px">התשובות</h3>
+   ${all.length?all.map(({p,w})=>`<div class="wrow"><span class="wnum">${p.LP}</span><div><b>${esc(p.label)}</b>
+      <div class="wsm">הגיע/ה עם: ${esc((w.w1||[]).join(", ")||"—")}${nos(w,1)}</div>
+      <div class="wsm">השבוע: ${esc(w.a[2]||"—")}${nos(w,2)}</div>
+      <div class="wsm">חשוב עכשיו: ${esc(w.a[3]||"—")}${nos(w,3)}</div>
+      <div class="wsm">מבקש/ת תמיכה: ${esc(w.a[4]||"—")}${nos(w,4)}</div>
+      <div class="wsm">מביא/ה: ${esc(w.a[5]||"—")}${nos(w,5)}</div>
+      <div class="wsm" style="color:var(--concrete)">בראש הדירוגים: ${["rooms","food","fun"].map(k=>esc(warmTop(w.r[k]))).join(" · ")}</div></div></div>`).join(""):`<p class="muted" style="margin:0">עוד אין תשובות.</p>`}</div>`;
+}
+/* ---- readings ---- */
+const AI_SYS_WARM=`את/ה כותב/ת בעברית עבור "המארג", כלי למעגלים קבוצתיים שמנחים בעז ויפעת ברקת. לפני המפגש כל משתתף/ת ענה/תה על שאלון חימום קצר (איך הגיע/ה, השבוע, מה חשוב עכשיו, במה רוצה תמיכה, איזו מתנה מביא/ה, ודירוגים של אזורים בבית, מטבחים ודרכי בילוי). המטרה: חיווטים – לחבר בין מה שאנשים חיים עכשיו לבין המפה הנומרולוגית שלהם והחוטים ביניהם, כדי לפתוח שיחה, תמיכה וחיבור.
+כללים מחייבים:
+- המספרים כבר חושבו בשיטת הכלי (גימטריה עברית בשיטת המספר הקטן + תאריך לידה, מסגרת פיתגוראית). אל תחשב/י מחדש ואל תערבב/י שיטות אחרות.
+- קוראים את המספרים לאור מה שהאדם כתב, לא בנפרד. לא קובעים עובדות חיים שלא נכתבו.
+- כהזמנה להתבוננות ("ייתכן", "שווה לבדוק"), לא אבחנה. חם, ספציפי, משפטים קצרים, בלי קלישאות, בלי אימוג'ים.
+- פנייה בלשון זכר ונקבה (את/ה, מחפש/ת) כשהמין לא ידוע.
+- כל פריט נפתח ב־key: משפט תמצית עד 12 מילים שאפשר לומר בקול; אחריו text של 1–3 משפטים.
+- פרטיות: פריט שסומן "פרטי" לא מצוטט ולא נרמז בשום טקסט שמוצג לאחרים.
+מחזירים JSON בלבד.`;
+function warmFacts(p,w,all){
+  const S2=(i,v)=>v?(w.sh[i]?v:v+" [פרטי]"):"—";
+  return `${p.label} – שביל חיים ${p.LP} (${get(p.LP,"title")}), ביטוי ${p.expr}, נשמה ${p.soul}, אישיות ${p.pers}
+  הגיע/ה עם: ${S2(1,(w.w1||[]).join(", "))} | השבוע: ${S2(2,w.a[2])} | חשוב עכשיו: ${S2(3,w.a[3])} | תמיכה: ${S2(4,w.a[4])} | מתנה: ${S2(5,w.a[5])}
+  בראש הדירוגים: בית ${warmTop(w.r.rooms)}, אוכל ${warmTop(w.r.food)}, בילוי ${warmTop(w.r.fun)}`;
+}
+function warmPrompt(kind){
+  const all=warmAll(),me=G.P.find(p=>p.id===myId());
+  const th=(G.threads||[]).filter(t=>t.text).slice(0,12).map(t=>"- "+t.text).join("\n");
+  if(kind==="wme"){const w=warmMine();
+    const others=all.filter(x=>x.p.id!==me.id).map(({p,w:o})=>`- ${p.label}: שביל חיים ${p.LP}${o.sh[5]&&o.a[5]?`, מביא/ה: ${o.a[5]}`:""}`).join("\n");
+    const mine=myThreads(G,me).map(t=>"- "+t.text).join("\n");
+    return `כתוב/י ל${me.label} את "החיווט שלך היום" – קריאה אישית שרק ${me.first||me.label} רואה בטלפון.
+המפה של ${me.label}:
+${aiPersonFacts(me)}
+התשובות של ${me.label} לשאלון (כולן מותרות כאן, זו קריאה פרטית): הגיע/ה עם: ${(w.w1||[]).join(", ")||"—"} | השבוע: ${w.a[2]||"—"} | חשוב עכשיו: ${w.a[3]||"—"} | תמיכה: ${w.a[4]||"—"} | מתנה: ${w.a[5]||"—"} | בבית: ${warmTop(w.r.rooms)} | אוכל: ${warmTop(w.r.food)} | בילוי: ${warmTop(w.r.fun)}
+החוטים של ${me.label} במעגל:
+${mine||"-"}
+אחרים במעגל (רק מה שהם הסכימו לשתף):
+${others||"-"}
+החזר/י JSON: {"items":[{"title":"...","key":"...","text":"..."}],"question":"..."}
+שלושה פריטים: 1) title "המפה שלך פוגשת את מה שכתבת" – איך המספרים מאירים את מה שחשוב עכשיו ואת השבוע. 2) title "החוט שלך עם <שם>" – חוט אחד מהרשימה שבו המתנה של האחר/ת עונה על מה ש${me.first||me.label} מבקש/ת או רוצה. 3) title "מה הדירוגים מוסיפים" – משהו קטן ואנושי מהבחירות (בית, אוכל, בילוי) שמתחבר למספרים. question: שאלה אחת אישית לקחת למפגש.`;}
+  const ppl=all.map(({p,w})=>warmFacts(p,w)).join("\n");
+  if(kind==="wcircle"){
+    const sh=all.map(({w})=>{const o=[];if(w.sh[1])o.push("הגעה: "+(w.w1||[]).join(", "));if(w.sh[2]&&w.a[2])o.push("שבוע: "+w.a[2]);if(w.sh[3]&&w.a[3])o.push("חשוב: "+w.a[3]);if(w.sh[4]&&w.a[4])o.push("תמיכה: "+w.a[4]);if(w.sh[5]&&w.a[5])o.push("מתנה: "+w.a[5]);return "- "+o.join(" | ");}).join("\n");
+    const ag=["rooms","food","fun"].map(k=>`${k==="rooms"?"בית":k==="food"?"אוכל":"בילוי"}: ${warmAgg(k).map(([t,n])=>t+"×"+n).join(", ")}`).join("\n");
+    return `כתוב/י את "המעגל עכשיו" – טקסט שמוקרן ונקרא בקול מול כולם. בלי שמות בכלל, ברמת המעגל בלבד.
+מספר המעגל: ${G.LP} (${get(G.LP,"title")}), מספרים דומיננטיים: ${(G.dom||[]).join(", ")||"אין"}, חסרים: ${(G.missing||[]).join(", ")||"אין"}
+תשובות שסומנו להקרנה (בלי שמות):
+${sh}
+דירוגים (בחירה ראשונה):
+${ag}
+החזר/י JSON: {"streams":[{"title":"...","key":"...","text":"..."}],"question":"..."}
+שלושה זרמים: מה משותף לרבים כאן עכשיו, מה המעגל צריך/ה, ומה המעגל מביא/ה לעצמו/ה (המתנות מול הבקשות). title עד 4 מילים. question: שאלה פתוחה אחת לכולם.`;}
+  return `כתוב/י למנחים (בעז ויפעת) – מוצג רק להם, לכן מותר להשתמש גם במה שסומן [פרטי], אבל בשום משפט שנועד להיאמר בקול אל תחשוף/י פריט פרטי.
+המשתתפים, המספרים והתשובות:
+${ppl}
+חוטים שהכלי זיהה:
+${th||"-"}
+החזר/י JSON: {"openers":["...","...","..."],"pairs":[{"names":"שם ↔ שם","key":"...","text":"..."}],"people":[{"name":"...","line":"..."}]}
+openers: שלושה משפטי פתיחה לשיחה שאפשר לומר בקול לכל המעגל, בלי לחשוף אף אחד. pairs: עד שלושה חיבורים להפגיש – לפי החוטים ולפי מתנה של אחד שעונה על בקשה של אחר. people: לכל משתתף/ת שורה אחת (עד 20 מילים) – איך המספר שלו/ה פוגש את מה שכתב/ה, ומה כדאי לשים אליו לב במפגש.`;
+}
+function warmKey(kind){
+  const all=warmAll(),me=myId();
+  const sig=kind+"|"+(kind==="wme"?me+"|"+JSON.stringify(warmMine()):all.map(x=>x.p.id+x.p.LP+JSON.stringify(x.w)).join("|"));
+  let h=0;for(const c of sig)h=(h*31+c.charCodeAt(0))|0;return kind+"_"+(h>>>0).toString(36);
+}
+function warmBox(kind,label,hint){
+  const go={wme:"כתבו לי את החיווט ✦",wcircle:"כתבו את תמונת המעגל ✦",wfac:"כתבו משפטי פתיחה וחיבורים ✦"}[kind];
+  return `<div class="wbox" data-wk="${kind}"><h3>${label}</h3><div class="wtext"><button type="button" class="wgo" data-wgo>${go}</button><p class="muted aihint">${hint}</p></div></div>`;
+}
+const wItem=x=>`<div class="witem">${x.title?`<h4>${esc(x.title)}</h4>`:""}${x.key?`<p class="gkey">${esc(x.key)}</p>`:""}${x.text?`<p>${esc(x.text)}</p>`:""}</div>`;
+function warmShow(kind,d){
+  if(kind==="wme")return (d.items||[]).map(wItem).join("")+(d.question?`<div class="ask">${esc(d.question)}</div>`:"");
+  if(kind==="wcircle")return `<div class="wgrid">${(d.streams||[]).map(wItem).join("")}</div>`+(d.question?`<div class="ask">${esc(d.question)}</div>`:"");
+  const sec=(h,xs,f)=>xs&&xs.length?`<h4>${h}</h4>${xs.map(f).join("")}`:"";
+  return sec("משפטי פתיחה",d.openers,o=>`<p class="wopen">״${esc(o)}״</p>`)+sec("חיבורים להפגיש",d.pairs,x=>wItem({title:x.names,key:x.key,text:x.text}))+sec("כל משתתף/ת בשורה",d.people,x=>`<p class="wsm"><b>${esc(x.name)}</b> · ${esc(x.line)}</p>`);
+}
+const WBUSY=new Set();
+const warmLast=kind=>`rooms/${ROOM}/ai/wlast_${kind}${kind==="wme"?"_"+myId():""}`;
+async function warmFill(box,make){
+  const kind=box.dataset.wk,tx=box.querySelector(".wtext");if(!warmAll().length||(kind==="wme"&&!warmMine()))return;
+  const key=warmKey(kind);
+  if(!box.dataset.b){box.dataset.b=1;box.addEventListener("click",e=>{if(e.target.closest("[data-wgo]")){e.preventDefault();warmFill(box,true);}});}
+  if(WBUSY.has(key)){tx.innerHTML=`<p class="aiwait">כותבים בשבילכם… זה לוקח כמה שניות</p>`;return;}
+  let last=null;
+  if(!make){
+    try{const c=await store.get(`rooms/${ROOM}/ai/${key}`);if(c&&c.data){tx.innerHTML=warmShow(kind,c.data);return;}}catch(e){}
+    try{last=await store.get(warmLast(kind));}catch(e){}
+    if(last&&last.data){tx.innerHTML=warmShow(kind,last.data)+`<p class="muted aihint" style="margin-top:10px">נוספו או השתנו תשובות מאז שהטקסט נכתב.</p><button type="button" class="wgo" data-wgo>לעדכן לפי התשובות החדשות</button>`;return;}
+    if(kind!=="wme")return;
+  }
+  WBUSY.add(key);
+  tx.innerHTML=`<p class="aiwait">כותבים בשבילכם… זה לוקח כמה שניות</p>`;
+  try{
+    let d;
+    if(LOCAL){await new Promise(r=>setTimeout(r,500));d=kind==="wme"?{items:[{title:"[הדגמה במצב מקומי]",key:"כאן יופיע החיווט האישי שלך.",text:"במצב אמיתי הקריאה מחברת את המפה עם התשובות."}],question:"מה עוזר לך להרגיש בבית?"}:kind==="wcircle"?{streams:[{title:"[הדגמה]",key:"כאן יופיעו הזרמים במעגל.",text:"במצב אמיתי."}],question:"מה עוזר לכם לעצור?"}:{openers:["[הדגמה] משפט פתיחה"],pairs:[],people:[]};}
+    else{let err;for(let i=0;i<3&&!d;i++){try{d=aiMeParse(await aiWrite(warmPrompt(kind),"warm"));}catch(e){err=e;}}if(!d)throw err;}
+    const rec={data:d,kind,t:Date.now()};
+    try{await store.put(`rooms/${ROOM}/ai/${key}`,rec);await store.put(warmLast(kind),rec);}catch(e){}
+    document.querySelectorAll(`.wbox[data-wk="${kind}"] .wtext`).forEach(x=>x.innerHTML=warmShow(kind,d));
+  }catch(e){console.warn("warm",e);document.querySelectorAll(`.wbox[data-wk="${kind}"] .wtext`).forEach(x=>x.innerHTML=`<p class="err">לא הצלחנו לכתוב כרגע. נסו שוב בעוד רגע.</p><button type="button" class="wgo" data-wgo>לנסות שוב</button>`);}
+  WBUSY.delete(key);
 }
 
 /* ================= start ================= */
