@@ -2703,10 +2703,12 @@ const WSETS={
      items:["הודי","איטלקי","יווני","מקסיקני","אמריקאי","יפני","סיני","ערבי"]},
   8:{k:"fun",t:"דרג/י דרכי בילוי",h:"10 – הכי אוהב/ת · 1 – הכי פחות",ack:"ואחרון: איך את/ה אוהב/ת לבלות.",
      items:["סדרה בבית","סרט בקולנוע","הופעת ג׳אז בבר אפלולי","מופע בפארק","פודקאסט בנסיעה","חידות ותשבצים לבד","ערב עם חברים בבית","בית קפה בבוקר"]}};
+/* Firebase keys may not contain . # $ [ ] / – rating item names are keys, so swap those characters for look-alikes */
+const fkey=s=>String(s).replace(/[.#$\[\]\/]/g,c=>c==="/"?"∕":c==="."?"·":"-");
 const WLAST=9,WSETNAME={rooms:"המקום שלי בבית",food:"האוכל שלי",fun:"הבילוי שלי"},WSETSTEP={rooms:6,food:7,fun:8};
 let warmStep=null,warmTab=null,WD=null;
 const warmMine=()=>{const me=myId();return me&&S.warm?S.warm[me]:null;};
-function warmBlank(){const r={};for(const s of Object.values(WSETS)){r[s.k]={};s.items.forEach(i=>r[s.k][i]=5);}return {w1:[],a:{},sh:{1:true,2:true,3:true,4:false,5:true,6:true,7:true,8:true},r};}
+function warmBlank(){const r={};for(const s of Object.values(WSETS)){r[s.k]={};s.items.forEach(i=>r[s.k][fkey(i)]=5);}return {w1:[],a:{},sh:{1:true,2:true,3:true,4:false,5:true,6:true,7:true,8:true},r};}
 function warmDraft(){
   if(WD)return WD;
   const k="grp-warm:"+ROOM;let d=null;
@@ -2714,7 +2716,7 @@ function warmDraft(){
   const saved=warmMine();
   WD=saved?JSON.parse(JSON.stringify(saved)):d||warmBlank();
   const b=warmBlank();WD.w1=WD.w1||[];WD.a=WD.a||{};WD.sh=Object.assign(b.sh,WD.sh||{});WD.r=WD.r||{};
-  for(const s in b.r){WD.r[s]=Object.assign({},b.r[s],WD.r[s]||{});}
+  for(const s in b.r){const o={};Object.entries(WD.r[s]||{}).forEach(([k,v])=>o[fkey(k)]=v);WD.r[s]=Object.assign({},b.r[s],o);}
   return WD;
 }
 const warmKeep=()=>ls.set("grp-warm:"+ROOM,JSON.stringify(WD));
@@ -2802,16 +2804,17 @@ function bindWarmMine(me){
   const addW=()=>{const i=$("wNew"),w=(i.value||"").trim().slice(0,30);if(!w)return;if(!d.w1.includes(w))d.w1.push(w);warmKeep();renderWarm();};
   if($("wNewBtn")){$("wNewBtn").onclick=addW;$("wNew").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addW();}};}
   app.querySelectorAll("[data-rk]").forEach(r=>r.oninput=()=>{const set=WSETS[warmStep].k;d.r[set][r.dataset.rk]=+r.value;warmKeep();const o=app.querySelector(`[data-rv="${CSS.escape(r.dataset.rk)}"]`);if(o)o.textContent=r.value;});
-  const addI=()=>{const i=$("wNewItem"),w=(i.value||"").trim().slice(0,30);if(!w)return;const set=WSETS[warmStep].k;if(!(w in d.r[set]))d.r[set][w]=5;warmKeep();renderWarm();};
+  const addI=()=>{const i=$("wNewItem"),w=(i.value||"").trim().slice(0,30);if(!w)return;const set=WSETS[warmStep].k,k=fkey(w);if(!(k in d.r[set]))d.r[set][k]=5;warmKeep();renderWarm();};
   if($("wNewItemBtn")){$("wNewItemBtn").onclick=addI;$("wNewItem").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addI();}};}
   if(bk)bk.onclick=()=>{warmStep=Math.max(0,warmStep-1);renderWarm();window.scrollTo({top:0});};
   if(nx)nx.onclick=async()=>{
     if(warmStep===8){
       nx.disabled=true;
-      const rec={w1:d.w1.slice(0,12),a:{},sh:d.sh,r:d.r,t:Date.now()};
+      const r={};for(const s in d.r){r[s]={};Object.entries(d.r[s]).forEach(([k,v])=>r[s][fkey(k)]=+v||5);}
+      const rec={w1:d.w1.slice(0,12),a:{},sh:d.sh,r,t:Date.now()};
       for(const k of [2,3,4,5])if(d.a[k])rec.a[k]=String(d.a[k]).slice(0,300);
       try{await store.put(`rooms/${ROOM}/warm/${me.id}`,rec);S.warm=Object.assign({},S.warm,{[me.id]:rec});warmStep=WLAST;renderWarm();window.scrollTo({top:0});}
-      catch(e){nx.disabled=false;$("wErr").textContent="השליחה לא הצליחה. בדקו חיבור ונסו שוב.";}
+      catch(e){console.warn("warm save",e);nx.disabled=false;$("wErr").textContent="השליחה לא הצליחה. בדקו חיבור ונסו שוב.";}
       return;
     }
     warmStep++;renderWarm();window.scrollTo({top:0});
