@@ -542,6 +542,10 @@ dl.gloss dt.hl,dl.gloss dt.hl+dd{background:var(--panel2)}
 .wrow{display:flex;gap:12px;align-items:flex-start;border-top:1px solid var(--line2);padding:10px 0}.wnum{font-family:var(--f-num);font-size:1.6rem;color:var(--teal);min-width:28px;text-align:center;line-height:1.2}
 .wsm{font-size:.95rem;line-height:1.5}.wpriv{font-family:var(--f-mono);font-size:.75rem;border:1px dashed var(--slate);border-radius:4px;padding:0 5px;color:var(--slate)}
 body[data-view="warm"]{--acc:var(--teal);--acc-soft:rgba(15,107,102,.10)}
+.snums{display:grid;gap:10px}.snum{display:flex;gap:12px;align-items:flex-start}.snum p{margin:2px 0 0}
+.sbig{font-family:var(--f-num);font-size:2rem;line-height:1.1;color:var(--teal);min-width:40px;text-align:center}
+.sinvite{border:1.5px dashed var(--teal);background:var(--teal-soft)}
+body[data-view="sum"]{--acc:var(--teal);--acc-soft:rgba(15,107,102,.10)}
 </style>
 </head>
 <body>
@@ -1576,7 +1580,7 @@ const isClosed=()=>!!(S.meta&&S.meta.closed);
 const canAdd=()=>FACIL()||!isClosed();
 const CLOSED_MSG="המעגל סגור להצטרפות. המפגש כבר התחיל, ומי שלא היה בו יכול להצטרף למעגל אחר. אם נותקת באמצע, פנה/י למנחה.";
 @@group
-function defaultView(){return isHost()?"stages":isMember()?"me":"join";}
+function defaultView(){return WS()?"sum":isHost()?"stages":isMember()?"me":"join";}
 @@family
 /* family: often one person types in everyone – the opener lands on the family view (all maps), not the projector board */
 function defaultView(){return isMember()?"me":isHost()?"fam":"join";}
@@ -1592,10 +1596,16 @@ function route(fromData){
   if(!S.meta&&fromData&&online){return renderMissing();}
   if(!S.meta)return renderLoading();
   let v=VIEW||defaultView();
-  if(!FACIL()&&tabHidden(v))v="me";
+  if(v==="full"){ls.set(`⟦grp¦fam⟧-full:${ROOM}`,"1");v=VIEW="me";}
+  if(v==="ws"){ls.del(`⟦grp¦fam⟧-full:${ROOM}`);v=VIEW="sum";}
+  if(v==="wcircle"){warmTab="circle";v=VIEW="warm";}
+  if(WS()&&!["sum","warm","join","gloss","qr"].includes(v))v="sum";
+  if(v==="sum"&&!(S.meta.ws&&isMember()))v=isMember()?"me":"join";
+  if(!FACIL()&&tabHidden(v)&&v!=="sum")v="me";
   if(v==="me"&&!isMember())v="join";
   document.body.dataset.view=v;
   if(v==="warm")return renderWarm(fromData);
+  if(v==="sum")return renderSum(fromData);
   if(v==="game")return renderGame();
   if(v==="host")return renderHost();
   if(v==="wall")return renderWall();
@@ -1621,16 +1631,24 @@ const ICO=(()=>{const P={
   hub:'<path d="M4.5 11 12 4.5 19.5 11M6.5 9.5V19.5h11V9.5"/><path d="M10.3 19.5v-5h3.4v5"/>',
   host:'<path d="M12 4.2l2.3 4.8 5.2.7-3.8 3.6.9 5.2L12 16l-4.6 2.5.9-5.2-3.8-3.6 5.2-.7z"/>',
   warm:'<path d="M4 18.5h16M7.2 18.5a4.8 4.8 0 0 1 9.6 0M12 6.5v3M5.9 10.2l1.9 1.6M18.1 10.2l-1.9 1.6"/>',
+  sum:'<path d="M7 4.5h10a1.5 1.5 0 0 1 1.5 1.5v13.5l-3-1.8-3 1.8-3-1.8-3 1.8V6A1.5 1.5 0 0 1 7 4.5z"/><path d="M9 9h6M9 12.5h6"/>',
+  wcircle:'<circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="4.5" r="1.6" fill="currentColor"/><circle cx="19.1" cy="14.3" r="1.6" fill="currentColor"/><circle cx="4.9" cy="14.3" r="1.6" fill="currentColor"/>',
+  full:'<rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/>',
+  ws:'<path d="M4 18.5h16M7.2 18.5a4.8 4.8 0 0 1 9.6 0M12 6.5v3M5.9 10.2l1.9 1.6M18.1 10.2l-1.9 1.6"/>',
   more:'<circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/>'};
   return k=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||""}</svg>`;})();
+  if(WS())return wsNavHTML(cur,ICO);
   const all=[isMember()?["me","המפה שלי","◉"]:["join","הצטרפות","+"],["warm","חימום","☼"],["fam","⟦הקבוצה¦המשפחה⟧","☷"],["circle","המעגל","◎"],["wall","לוח","✎"],["stages","שלבים","☰"],["game","משחק","✦"],["qr","QR","▦"],["gloss","מילון","?"],["hub","המארג","⌂"]];
   const btn=([k,t,i])=>`<button type="button" data-go="${k}" ${k===cur?'aria-current="page"':""}><span class="gi" aria-hidden="true">${ICO(k)}</span><span>${t}</span>${k==="wall"&&wallUnread()?`<span class="nbadge">${wallUnread()}</span>`:""}</button>`;
   // phones: four primary items + "עוד"; wide screens: everything
   /* tabs the facilitator chose to hide in this circle (meta.hide) – hidden for participants only */
   if(!FACIL()){for(let i=all.length-1;i>=0;i--)if(tabHidden(all[i][0]))all.splice(i,1);}
   if(FACIL())all.splice(1,0,["host","מנחה","★"]);
+@@group
+  if(S.meta&&S.meta.ws&&isMember())all.splice(FACIL()?2:1,0,FACIL()?["sum","סיכום","☼"]:["ws","מוד סדנה","☼"]);
+@@end
   const prim=all.slice(0,4),more=all.slice(4);NAVMORE=more.map(x=>x[0]);const moreOn=more.some(x=>x[0]===cur);
-  return `<nav class="gnav" aria-label="ניווט בכלי">${prim.map(btn).join("")}<span class="gmore">${more.map(btn).join("")}</span><button type="button" class="gmore-btn" data-more ${moreOn?'aria-current="page"':""}><span class="gi" aria-hidden="true">${ICO("more")}</span><span>עוד</span></button></nav>`;
+  return `<nav class="gnav" aria-label="ניווט בכלי">${prim.map(btn).join("")}<span class="gmore">${more.map(btn).join("")}</span>${more.length?`<button type="button" class="gmore-btn" data-more ${moreOn?'aria-current="page"':""}><span class="gi" aria-hidden="true">${ICO("more")}</span><span>עוד</span></button>`:""}</nav>`;
 }
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-more]");
@@ -1773,6 +1791,11 @@ function renderHost(){
        <button class="btn ghost" id="fcToggle">${isClosed()?"לפתוח את המעגל להצטרפות":"לסגור את המעגל להצטרפות"}</button>
      </div>
    </div>
+@@group
+   <div class="card" style="margin-top:14px;${S.meta.ws?"border-color:var(--teal);border-top:6px solid var(--teal)":""}"><h2 style="font-size:1.15rem;margin:0 0 4px">מוד סדנה ${S.meta.ws?"· פעיל":""}</h2>
+     <p class="muted" style="margin:0 0 10px;font-size:.92rem">במוד סדנה כל הטלפונים עוברים לדף אחד פשוט – "הסיכום שלי": המספרים, החוטים והחיבור לשאלון החימום. הניווט מצטמצם ל"הסיכום שלי", "המעגל" ו"הכלי המלא". כל משתתף/ת יכול/ה לחזור לכלי המלא, ואת/ה ממשיך/ה לראות הכול.</p>
+     <button class="btn${S.meta.ws?" ghost":""}" id="fcWs">${S.meta.ws?"לכבות את מוד הסדנה":"להפעיל מוד סדנה"}</button></div>
+@@end
    ${hideCardHTML()}
    <div class="card" style="margin-top:14px"><h2 style="font-size:1.15rem;margin:0 0 8px">במעגל עכשיו: ${G.n}</h2>
      <div class="members">${P.map(p=>`<span class="mem">${dotOf(p)}${esc(p.name)}<button data-edit="${p.id}" aria-label="עריכת ${esc(p.name)}" title="עריכה">✎</button><button data-del="${p.id}" aria-label="הסרת ${esc(p.name)}">×</button></span>`).join("")||'<span class="muted">עוד אין משתתפים</span>'}</div>
@@ -1781,6 +1804,7 @@ function renderHost(){
   </div>`;
   bindFacil();
   app.querySelectorAll("[data-hide]").forEach(c=>c.onchange=async()=>{const k=c.dataset.hide;const h=Object.assign({},S.meta.hide||{});if(c.checked)delete h[k];else h[k]=true;S.meta.hide=h;const sv=$("hideSaved");try{await store.patch(`rooms/${ROOM}/meta`,{hide:h});if(sv)sv.textContent="נשמר ✓ "+(c.checked?"מוצג":"מוסתר")+" אצל המשתתפים";}catch(e){if(sv)sv.textContent="לא נשמר – בדקו חיבור ונסו שוב";}});
+  const wsb=$("fcWs");if(wsb)wsb.onclick=async()=>{wsb.disabled=true;const on=!S.meta.ws;await store.patch(`rooms/${ROOM}/meta`,{ws:on});S.meta.ws=on;renderHost();};
   const t=$("fcToggle");if(t)t.onclick=async()=>{t.disabled=true;await store.patch(`rooms/${ROOM}/meta`,{closed:!isClosed()});S.meta.closed=!isClosed();renderHost();};
   app.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{const p=G.P.find(p=>p.id===b.dataset.del);if(p&&confirmDel(p))store.del(`rooms/${ROOM}/members/${p.id}`);});
   addNav("host");
@@ -2964,6 +2988,7 @@ function warmFacts(p,w,all){
 }
 function warmPrompt(kind){
   const all=warmAll(),me=G.P.find(p=>p.id===myId());
+  if(kind==="wsum")return sumPrompt(me);
   const th=(G.threads||[]).filter(t=>t.text).slice(0,12).map(t=>"- "+t.text).join("\n");
   if(kind==="wme"){const w=warmMine();
     const others=all.filter(x=>x.p.id!==me.id).map(({p,w:o})=>`- ${p.label}: שביל חיים ${p.LP}${o.sh[5]&&o.a[5]?`, מביא/ה: ${o.a[5]}`:""}`).join("\n");
@@ -3000,7 +3025,7 @@ openers: שלושה משפטי פתיחה לשיחה שאפשר לומר בקו�
 }
 function warmKey(kind){
   const all=warmAll(),me=myId();
-  const sig=kind+"|"+(kind==="wme"?me+"|"+JSON.stringify(warmMine()):all.map(x=>x.p.id+x.p.LP+JSON.stringify(x.w)).join("|"));
+  const sig=kind+"|"+(kind==="wsum"?me+"|"+JSON.stringify(warmMine()||null):kind==="wme"?me+"|"+JSON.stringify(warmMine()):all.map(x=>x.p.id+x.p.LP+JSON.stringify(x.w)).join("|"));
   let h=0;for(const c of sig)h=(h*31+c.charCodeAt(0))|0;return kind+"_"+(h>>>0).toString(36);
 }
 function warmBox(kind,label,hint){
@@ -3009,15 +3034,16 @@ function warmBox(kind,label,hint){
 }
 const wItem=x=>`<div class="witem">${x.title?`<h4>${esc(x.title)}</h4>`:""}${x.key?`<p class="gkey">${esc(x.key)}</p>`:""}${x.text?`<p>${esc(x.text)}</p>`:""}</div>`;
 function warmShow(kind,d){
+  if(kind==="wsum")return sumShow(d);
   if(kind==="wme")return (d.items||[]).map(wItem).join("")+(d.question?`<div class="ask">${esc(d.question)}</div>`:"");
   if(kind==="wcircle")return `<div class="wgrid">${(d.streams||[]).map(wItem).join("")}</div>`+(d.question?`<div class="ask">${esc(d.question)}</div>`:"");
   const sec=(h,xs,f)=>xs&&xs.length?`<h4>${h}</h4>${xs.map(f).join("")}`:"";
   return sec("משפטי פתיחה",d.openers,o=>`<p class="wopen">״${esc(o)}״</p>`)+sec("חיבורים להפגיש",d.pairs,x=>wItem({title:x.names,key:x.key,text:x.text}))+sec("כל ⟦משתתף/ת¦אחד/ת⟧ בשורה",d.people,x=>`<p class="wsm"><b>${esc(x.name)}</b> · ${esc(x.line)}</p>`);
 }
 const WBUSY=new Set();
-const warmLast=kind=>`rooms/${ROOM}/ai/wlast_${kind}${kind==="wme"?"_"+myId():""}`;
+const warmLast=kind=>`rooms/${ROOM}/ai/wlast_${kind}${kind==="wme"||kind==="wsum"?"_"+myId():""}`;
 async function warmFill(box,make){
-  const kind=box.dataset.wk,tx=box.querySelector(".wtext");if(!warmAll().length||(kind==="wme"&&!warmMine()))return;
+  const kind=box.dataset.wk,tx=box.querySelector(".wtext");if(kind!=="wsum"&&(!warmAll().length||(kind==="wme"&&!warmMine())))return;
   const key=warmKey(kind);
   if(!box.dataset.b){box.dataset.b=1;box.addEventListener("click",e=>{if(e.target.closest("[data-wgo]")){e.preventDefault();warmFill(box,true);}});}
   if(WBUSY.has(key)){tx.innerHTML=`<p class="aiwait">כותבים בשבילכם… זה לוקח כמה שניות</p>`;return;}
@@ -3025,20 +3051,78 @@ async function warmFill(box,make){
   if(!make){
     try{const c=await store.get(`rooms/${ROOM}/ai/${key}`);if(c&&c.data){tx.innerHTML=warmShow(kind,c.data);return;}}catch(e){}
     try{last=await store.get(warmLast(kind));}catch(e){}
-    if(last&&last.data){tx.innerHTML=warmShow(kind,last.data)+`<p class="muted aihint" style="margin-top:10px">נוספו או השתנו תשובות מאז שהטקסט נכתב.</p><button type="button" class="wgo" data-wgo>לעדכן לפי התשובות החדשות</button>`;return;}
-    if(kind!=="wme")return;
+    const own=kind==="wme"||kind==="wsum";
+    if(last&&last.data&&own){tx.innerHTML=warmShow(kind,last.data)+`<p class="aiwait" style="margin-top:10px">מעדכנים לפי התשובות החדשות…</p>`;}
+    else if(last&&last.data){tx.innerHTML=warmShow(kind,last.data)+`<p class="muted aihint" style="margin-top:10px">נוספו או השתנו תשובות מאז שהטקסט נכתב.</p><button type="button" class="wgo" data-wgo>לעדכן לפי התשובות החדשות</button>`;return;}
+    if(kind!=="wme"&&kind!=="wsum")return;
   }
   WBUSY.add(key);
-  tx.innerHTML=`<p class="aiwait">כותבים בשבילכם… זה לוקח כמה שניות</p>`;
+  if(make||!(last&&last.data)&&kind!=="wsum")tx.innerHTML=`<p class="aiwait">כותבים בשבילכם… זה לוקח כמה שניות</p>`;
   try{
     let d;
-    if(LOCAL){await new Promise(r=>setTimeout(r,500));d=kind==="wme"?{items:[{title:"[הדגמה במצב מקומי]",key:"כאן יופיע החיווט האישי שלך.",text:"במצב אמיתי הקריאה מחברת את המפה עם התשובות."}],question:"מה עוזר לך להרגיש בבית?"}:kind==="wcircle"?{streams:[{title:"[הדגמה]",key:"כאן יופיעו הזרמים במעגל.",text:"במצב אמיתי."}],question:"מה עוזר לכם לעצור?"}:{openers:["[הדגמה] משפט פתיחה"],pairs:[],people:[]};}
+    if(LOCAL){await new Promise(r=>setTimeout(r,500));d=kind==="wsum"?{numbers:[{n:String(G.P.find(p=>p.id===myId()).LP),role:"שביל החיים",key:"[הדגמה] משפט תמצית על המספר.",text:"במצב אמיתי."}],today:warmMine()?{key:"[הדגמה] מה את/ה מביא/ה היום.",text:"במצב אמיתי."}:null,threads:[],question:"[הדגמה] שאלה למפגש"}:kind==="wme"?{items:[{title:"[הדגמה במצב מקומי]",key:"כאן יופיע החיווט האישי שלך.",text:"במצב אמיתי הקריאה מחברת את המפה עם התשובות."}],question:"מה עוזר לך להרגיש בבית?"}:kind==="wcircle"?{streams:[{title:"[הדגמה]",key:"כאן יופיעו הזרמים במעגל.",text:"במצב אמיתי."}],question:"מה עוזר לכם לעצור?"}:{openers:["[הדגמה] משפט פתיחה"],pairs:[],people:[]};}
     else{let err;for(let i=0;i<3&&!d;i++){try{d=aiMeParse(await aiWrite(warmPrompt(kind),"warm"));}catch(e){err=e;}}if(!d)throw err;}
     const rec={data:d,kind,t:Date.now()};
     try{await store.put(`rooms/${ROOM}/ai/${key}`,rec);await store.put(warmLast(kind),rec);}catch(e){}
     document.querySelectorAll(`.wbox[data-wk="${kind}"] .wtext`).forEach(x=>x.innerHTML=warmShow(kind,d));
   }catch(e){console.warn("warm",e);document.querySelectorAll(`.wbox[data-wk="${kind}"] .wtext`).forEach(x=>x.innerHTML=`<p class="err">לא הצלחנו לכתוב כרגע. נסו שוב בעוד רגע.</p><button type="button" class="wgo" data-wgo>לנסות שוב</button>`);}
   WBUSY.delete(key);
+}
+
+/* ================= מוד סדנה (next, 6.12.2026, קבוצתי בלבד) =================
+   המנחה מפעיל במסך המנחה (meta.ws). כל משתתף/ת נוחת/ת על "הסיכום שלי" עם ניווט מצומצם:
+   הסיכום שלי · המעגל (תמונת השאלון) · הכלי המלא. "הכלי המלא" שומר ⟦grp¦fam⟧-full:CODE במכשיר,
+   ו"מוד סדנה" בניווט הרגיל מחזיר. המנחה תמיד רואה את הכלי המלא + לשונית "סיכום".
+   הסיכום: מספרים + חוטים מהכלי, ואחרי השאלון גם החיבור לתשובות; ניסוח קצר במודל (kind wsum). */
+const WS=()=>!!(S.meta&&S.meta.ws)&&!FACIL()&&isMember()&&ls.get(`⟦grp¦fam⟧-full:${ROOM}`)!=="1";
+function wsNavHTML(cur,ICO){
+  const on=k=>k===cur||(cur==="warm"&&(k==="wcircle"?warmTab==="circle":k==="sum"&&warmTab!=="circle"));
+  const items=[["sum","הסיכום שלי"],["wcircle","המעגל"],["full","הכלי המלא"]];
+  return `<nav class="gnav" aria-label="ניווט בכלי">${items.map(([k,t])=>`<button type="button" data-go="${k}" ${on(k)?'aria-current="page"':""}><span class="gi" aria-hidden="true">${ICO(k)}</span><span>${t}</span></button>`).join("")}</nav>`;
+}
+const SUMROLES=[["LP","שביל החיים"],["expr","מספר הביטוי"],["soul","מספר הנשמה"]];
+function sumOther(t,me){if(t.members)return t.members.filter(x=>x!==me).map(x=>x.label).join(", ");return (t.a===me?t.b:t.a)?.label||"";}
+function sumFallback(me){
+  const th=myThreads(G,me).slice(0,3);
+  return `<h4>מי אני במספרים</h4><div class="snums">${SUMROLES.map(([k,r])=>`<div class="snum"><span class="sbig">${me[k]}</span><div><b>${r} · ${esc(get(me[k],"title"))}</b><p>${esc(get(me[k],"kw"))}</p></div></div>`).join("")}</div>
+   ${th.length?`<h4>החוטים שלי ⟦במעגל¦במשפחה⟧</h4>${th.map(t=>`<p class="wsm">${esc(t.text)}</p>`).join("")}`:""}
+   <p class="aiwait" style="margin-top:12px">כותבים לך סיכום אישי… זה לוקח כמה שניות</p>`;
+}
+function sumShow(d){
+  const nums=(d.numbers||[]).map(x=>`<div class="snum"><span class="sbig">${esc(x.n||"")}</span><div><b>${esc(x.role||"")}</b>${x.key?`<p class="gkey">${esc(x.key)}</p>`:""}${x.text?`<p>${esc(x.text)}</p>`:""}</div></div>`).join("");
+  return `${nums?`<h4>מי אני במספרים</h4><div class="snums">${nums}</div>`:""}
+   ${d.today&&d.today.key?`<h4>מה אני מביא/ה היום</h4><p class="gkey">${esc(d.today.key)}</p>${d.today.text?`<p>${esc(d.today.text)}</p>`:""}`:""}
+   ${(d.threads||[]).length?`<h4>החוטים שלי ⟦במעגל¦במשפחה⟧</h4>${d.threads.map(x=>`<p class="wsm"><b>${esc(x.name||"")}</b> · ${esc(x.key||"")}</p>`).join("")}`:""}
+   ${d.question?`<div class="ask">${esc(d.question)}</div>`:""}`;
+}
+function sumPrompt(me){
+  const w=warmMine();
+  const th=myThreads(G,me).slice(0,6).map(t=>`- עם ${sumOther(t,me)}: ${t.text}`).join("\n");
+  const gifts=warmAll().filter(x=>x.p.id!==me.id&&x.w.sh&&x.w.sh[5]&&x.w.a&&x.w.a[5]).map(x=>`- ${x.p.label} מביא/ה: ${x.w.a[5]}`).join("\n");
+  return `כתוב/י ל${me.label} את "הסיכום שלי" – דף אחד בטלפון, בסדנה, לקריאה מהירה וידידותית. משפטים קצרים, בלי מונחים מקצועיים, בלי חפירות.
+המפה של ${me.label}:
+${aiPersonFacts(me)}
+${w?`התשובות של ${me.label} לשאלון החימום: הגיע/ה עם: ${(w.w1||[]).join(", ")||"—"} | השבוע: ${w.a[2]||"—"} | חשוב עכשיו: ${w.a[3]||"—"} | תמיכה: ${w.a[4]||"—"} | מתנה: ${w.a[5]||"—"} | בבית: ${warmTop(w.r.rooms)} | אוכל: ${warmTop(w.r.food)} | בילוי: ${warmTop(w.r.fun)}`:`${me.label} עוד לא ענה/תה על שאלון החימום.`}
+החוטים של ${me.label} ⟦במעגל¦במשפחה⟧ (מהכלי):
+${th||"-"}
+${gifts?`מה אחרים ⟦במעגל¦במשפחה⟧ מביאים (שיתפו):\n${gifts}`:""}
+החזר/י JSON: {"numbers":[{"n":"<המספר>","role":"שביל החיים|מספר הביטוי|מספר הנשמה","key":"...","text":"..."}],"today":${w?`{"key":"...","text":"..."}`:"null"},"threads":[{"name":"<שם>","key":"..."}],"question":"..."}
+numbers: בדיוק שלושה – שביל החיים, ביטוי, נשמה, עם המספרים מהמפה. key עד 10 מילים, text משפט אחד.${w?` today: איך המפה פוגשת את מה ש${me.first||me.label} כתב/ה בשאלון – key ומשפט או שניים.`:""} threads: עד שלושה, רק מהחוטים שברשימה, name = שם האדם, key = משפט אחד חם על החיבור${gifts?" (אם המתנה של האחר/ת עונה על מה שמבוקש – לציין)":""}. question: שאלה אחת לקחת למפגש.`;
+}
+function renderSum(fromData){
+  view="sum";
+  const me=G.P.find(p=>p.id===myId());
+  const w=warmMine();
+  app.innerHTML=`<div class="wrap">
+   <div class="top"><h1>הסיכום שלי</h1><span class="muted">${esc(me.label)} · ${esc(S.meta.name)}</span></div>
+   ${w?"":`<div class="card sinvite"><h3 style="margin:0 0 4px">שאלון קצר לחימום החיווטים</h3><p class="muted" style="margin:0 0 10px">5 שאלות ומשחק דירוג, כשתי דקות. אחרי המילוי הסיכום יתחבר גם למה שכתבת.</p><button class="btn" data-go="warm" data-wmine>למילוי השאלון</button></div>`}
+   <div class="wbox" data-wk="wsum"><h3>${esc(me.first||me.label)}, זה הסיכום שלך</h3><div class="wtext">${sumFallback(me)}</div></div>
+   ${w?`<div class="wannounce" style="margin-top:14px"><h3>להכרזה ⟦במעגל¦במשפחה⟧</h3><p class="wsub">מה שתקריא/י בתורך. מופיע רק מה שסימנת להקרנה.</p>${warmAnnounce(me,w).map(([k,v])=>`<p class="wline">${esc(k)} <b>${esc(v)}</b></p>`).join("")}</div>`:""}
+   <p style="text-align:center;margin-top:18px">${w?`<button class="link" data-go="warm" data-wmine>התשובות שלי לשאלון</button> · `:""}<button class="link" data-go="wcircle">תמונת ⟦המעגל¦המשפחה⟧</button> · <button class="link" data-go="full">לכלי המלא</button></p>
+  </div>`;
+  addNav("sum");
+  app.querySelectorAll("[data-wmine]").forEach(b=>b.addEventListener("click",()=>{warmTab="mine";warmStep=null;}));
+  app.querySelectorAll(".wbox").forEach(b=>warmFill(b,false));
 }
 
 /* ================= start ================= */
